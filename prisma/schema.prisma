@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Exchange {
+  NSE
+  BSE
+  BOTH
+}
+
+enum IPOStatus {
+  UPCOMING
+  OPEN
+  CLOSED
+  LISTED
+}
+
+enum IssueType {
+  BOOK_BUILT
+  FIXED_PRICE
+}
+
+model Company {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  logo        String?
+  description String?
+  sector      String
+
+  ipos IPO[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("companies")
+}
+
+model Registrar {
+  id      Int     @id @default(autoincrement())
+  name    String  @unique
+  website String?
+  email   String? @unique
+  phone   String?
+
+  ipos IPO[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("registrars")
+}
+
+model LeadManager {
+  id      Int     @id @default(autoincrement())
+  name    String  @unique
+  website String?
+  email   String? @unique
+  phone   String?
+
+  ipos IPO[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("lead_managers")
+}
+
+model IPO {
+  id Int @id @default(autoincrement())
+
+  companyId     Int
+  registrarId   Int
+  leadManagerId Int
+
+  priceBandMin Decimal @db.Decimal(10, 2)
+  priceBandMax Decimal @db.Decimal(10, 2)
+
+  issueSize Int
+  lotSize   Int
+
+  issueType IssueType
+  exchange  Exchange
+  status    IPOStatus
+
+  openDate    DateTime
+  closeDate   DateTime
+  listingDate DateTime
+
+  company Company @relation(fields: [companyId], references: [id])
+  registrar Registrar @relation(fields: [registrarId], references: [id])
+  leadManager LeadManager @relation(fields: [leadManagerId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([companyId])
+  @@index([registrarId])
+  @@index([leadManagerId])
+  @@index([status])
+  @@index([exchange])
+  @@index([listingDate])
+
+  @@map("ipos")
+}
