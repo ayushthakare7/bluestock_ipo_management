@@ -1,6 +1,6 @@
 # IPO Management Backend Service
 
-A scalable backend service for managing IPOs built using Node.js, Express.js, PostgreSQL, and Prisma ORM.
+A scalable backend service for managing IPOs of BLUESTOCK FINTECH built using Node.js, Express.js, PostgreSQL, and Prisma ORM.
 
 ---
 
